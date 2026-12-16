@@ -93,7 +93,7 @@ enum Shots {
         }
         // the update windows
         let u = Updater()
-        u.state.update = Update(version: "1.1", zip: URL(string: "https://github.com/hertn/yabaibar/x.zip")!,
+        u.state.update = Update(version: "1.1", dmg: URL(string: "https://github.com/hertn/yabaibar/x.dmg")!,
                                 notes: "**New:** Profiles you can share.\n- Settings is higher up in the menu\n- Updates install themselves")
         for (name, phase, done) in [("offer", UpdateState.Phase.offer, Int64(0)), ("downloading", .downloading, Int64(1_300_000)), ("ready", .ready, Int64(0))] {
             u.state.phase = phase; u.state.done = done; u.state.total = 3_400_000

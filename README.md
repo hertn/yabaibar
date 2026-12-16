@@ -7,7 +7,7 @@
 <p align="center">yabai tiling settings, made easy on Mac: every setting and shortcut in one place, right in your menu bar.</p>
 
 <p align="center">
-  <a href="https://github.com/hertn/yabaibar/releases/latest"><img src="https://img.shields.io/badge/version-1.0-2f6fec?style=flat&labelColor=15181e" alt="Version 1.0"></a>
+  <a href="https://github.com/hertn/yabaibar/releases/latest"><img src="https://img.shields.io/github/v/release/hertn/yabaibar?style=flat&labelColor=15181e&color=2f6fec&label=version" alt="Latest version"></a>
   <img src="https://img.shields.io/badge/macOS-12%2B%20·%20Intel%20%2B%20Apple%20Silicon-555?style=flat&labelColor=15181e" alt="macOS 12 or later, Intel and Apple Silicon">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat&labelColor=15181e" alt="MIT license"></a>
   <a href="https://ko-fi.com/hertn"><img src="https://img.shields.io/badge/support-❤%20Ko--fi-ff5e5b?style=flat&labelColor=15181e" alt="Support on Ko-fi"></a>
@@ -53,7 +53,7 @@
 
 ## Install
 
-1. Download `YabaiBar-1.0.dmg` from [Releases](https://github.com/hertn/yabaibar/releases/latest).
+1. Download the YabaiBar `.dmg` from the [latest release](https://github.com/hertn/yabaibar/releases/latest).
 2. Open it and drag **YabaiBar** into the Applications folder.
 3. Open it. macOS will say it can't check the developer: open **System Settings → Privacy & Security** and click **Open Anyway**.
 4. Allow YabaiBar under **Accessibility** when asked. This lets yabai move and resize windows.
@@ -70,7 +70,7 @@ Needs the Xcode Command Line Tools (`xcode-select --install`).
 
 ```sh
 ./build.sh           # builds, runs the self-test, installs to ~/Applications
-./build.sh release   # also makes dist/YabaiBar-<version>.dmg (download) and .zip (self-updater)
+./build.sh release   # also makes the .dmg for a release
 ```
 
 `build.sh` copies the yabai binary from Homebrew (`brew install asmvik/formulae/yabai`) into the app.

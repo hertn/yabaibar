@@ -213,8 +213,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in if self?.yabai.running == true { self?.yabai.restart() } }
         }
         if ProcessInfo.processInfo.environment["YABAIBAR_OPEN_SETTINGS"] != nil { openSettings() }
-        // test hook for the self-install: YABAIBAR_TEST_UPDATE=<zip>:<version>
+        // test hook for the self-install: YABAIBAR_TEST_UPDATE=<dmg>:<version>
         if let t = ProcessInfo.processInfo.environment["YABAIBAR_TEST_UPDATE"], let i = t.lastIndex(of: ":") {
+            unsetenv("YABAIBAR_TEST_UPDATE")   // or the relaunched copy (open inherits it) installs again, forever
             if let problem = updater.install(URL(fileURLWithPath: String(t[..<i])), String(t[t.index(after: i)...])) { NSLog("update test: \(problem)") }
         }
     }

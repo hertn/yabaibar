@@ -1,5 +1,5 @@
 // Check for Updates: asks GitHub for the newest release of hertn/yabaibar. When it's newer, YabaiBar downloads the
-// release zip, checks it is really YabaiBar, swaps itself for it and starts again: no disk image, no dragging.
+// release disk image, copies the app out of it, checks it is really YabaiBar, swaps itself for it and starts again: no dragging.
 // Checks by itself at launch and once a day, since the app runs for weeks.
 import AppKit
 import SwiftUI
@@ -34,16 +34,16 @@ final class Updater {
             let assets = (j?["assets"] as? [[String: Any]]) ?? []
             let asset = assets.first { a in
                 guard let u = (a["browser_download_url"] as? String).flatMap(URL.init(string:)) else { return false }
-                return u.scheme == "https" && u.host == "github.com" && u.path.hasPrefix("/\(Updater.repo)/") && u.pathExtension == "zip"
+                return u.scheme == "https" && u.host == "github.com" && u.path.hasPrefix("/\(Updater.repo)/") && u.pathExtension == "dmg"
             }
-            let zip = (asset?["browser_download_url"] as? String).flatMap(URL.init(string:))
+            let dmg = (asset?["browser_download_url"] as? String).flatMap(URL.init(string:))
             let notes = (j?["body"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             DispatchQueue.main.async {
                 let d = UserDefaults.standard
-                if let zip = zip, !tag.isEmpty, Updater.newer(tag, than: self.mine) {
+                if let dmg = dmg, !tag.isEmpty, Updater.newer(tag, than: self.mine) {
                     let skipped = d.string(forKey: "updateSkipped") == tag
                     let later = (d.object(forKey: "updateLater") as? Date).map { $0 > Date() } ?? false
-                    if !quiet || (!skipped && !later) { self.show(Update(version: tag, zip: zip, notes: notes)) }
+                    if !quiet || (!skipped && !later) { self.show(Update(version: tag, dmg: dmg, notes: notes)) }
                 } else if !quiet {
                     j?["tag_name"] == nil ? self.say("Couldn't check for updates", "Check your internet connection and try again.")
                                           : self.say("You're up to date!", "YabaiBar \(self.mine) is the newest version.")
@@ -88,19 +88,19 @@ final class Updater {
         guard let u = state.update else { return }
         state.phase = .downloading
         state.done = 0; state.total = 0
-        let t = URLSession.shared.downloadTask(with: u.zip) { tmp, resp, _ in
+        let t = URLSession.shared.downloadTask(with: u.dmg) { tmp, resp, _ in
             // the temp file is deleted when this returns: keep it
             var kept: URL?
             if let tmp = tmp, (resp as? HTTPURLResponse)?.statusCode == 200 {
-                let dest = FileManager.default.temporaryDirectory.appendingPathComponent("YabaiBar-\(u.version)-\(UUID().uuidString).zip")
+                let dest = FileManager.default.temporaryDirectory.appendingPathComponent("YabaiBar-\(u.version)-\(UUID().uuidString).dmg")
                 if (try? FileManager.default.moveItem(at: tmp, to: dest)) != nil { kept = dest }
             }
             DispatchQueue.main.async {
                 guard self.state.phase == .downloading else { return }   // cancelled
-                guard let zip = kept else { self.state.phase = .failed("The download didn't finish. Check your internet connection and try again."); return }
+                guard let dmg = kept else { self.state.phase = .failed("The download didn't finish. Check your internet connection and try again."); return }
                 self.state.phase = .preparing
                 DispatchQueue.global().async {
-                    let r = self.prepare(zip, u.version)
+                    let r = self.prepare(dmg, u.version)
                     DispatchQueue.main.async {
                         switch r {
                         case .success(let staged): self.state.staged = staged; self.state.phase = .ready
@@ -126,11 +126,18 @@ final class Updater {
     struct Problem: Error { let message: String }
 
     /// Unpacks and checks the download: it must be YabaiBar, the version GitHub named, signed and intact.
-    func prepare(_ zip: URL, _ tag: String) -> Result<(app: URL, work: URL), Problem> {
+    func prepare(_ dmg: URL, _ tag: String) -> Result<(app: URL, work: URL), Problem> {
         let fm = FileManager.default
         let work = fm.temporaryDirectory.appendingPathComponent("YabaiBar-update-\(UUID().uuidString)")
         try? fm.createDirectory(at: work, withIntermediateDirectories: true)
-        guard sh("/usr/bin/ditto -x -k \(q(zip.path)) \(q(work.path))").status == 0 else { return .failure(Problem(message: "The download was damaged.")) }
+        // mount quietly (no Finder window), copy the app out, eject
+        let mnt = work.appendingPathComponent("mnt")
+        guard sh("/usr/bin/hdiutil attach -nobrowse -readonly -noautoopen -mountpoint \(q(mnt.path)) \(q(dmg.path))").status == 0 else {
+            return .failure(Problem(message: "The download was damaged."))
+        }
+        let copied = sh("/usr/bin/ditto \(q(mnt.appendingPathComponent("YabaiBar.app").path)) \(q(work.appendingPathComponent("YabaiBar.app").path))").status == 0
+        _ = sh("/usr/bin/hdiutil detach -quiet \(q(mnt.path)) || /usr/bin/hdiutil detach -force -quiet \(q(mnt.path))")
+        guard copied else { return .failure(Problem(message: "The download was damaged.")) }
         let new = work.appendingPathComponent("YabaiBar.app")
         let info = NSDictionary(contentsOf: new.appendingPathComponent("Contents/Info.plist"))
         guard info?["CFBundleIdentifier"] as? String == "com.hertn.yabaibar",
@@ -163,15 +170,15 @@ final class Updater {
     }
 
     /// for the test hook: prepare and swap in one go
-    func install(_ zip: URL, _ tag: String) -> String? {
-        switch prepare(zip, tag) {
+    func install(_ dmg: URL, _ tag: String) -> String? {
+        switch prepare(dmg, tag) {
         case .success(let staged): return swap(staged)
         case .failure(let e): return e.message
         }
     }
 }
 
-struct Update { let version: String, zip: URL, notes: String }
+struct Update { let version: String, dmg: URL, notes: String }
 
 final class UpdateState: ObservableObject {
     enum Phase: Equatable { case offer, downloading, preparing, ready, installing, failed(String) }
