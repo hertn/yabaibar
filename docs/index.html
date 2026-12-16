@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YabaiBar: free yabai menu bar app for Mac</title>
+<meta name="description" content="YabaiBar is a free Mac menu bar app for the yabai tiling window manager: turn tiling on and off, see every shortcut, and change every setting without editing a config file. yabai comes built in.">
+<link rel="canonical" href="https://hertn.github.io/yabaibar/">
+<meta name="theme-color" content="#0f1219">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YabaiBar">
+<meta property="og:title" content="YabaiBar: free yabai menu bar app for Mac">
+<meta property="og:description" content="Tiling windows on your Mac, with an on/off switch, every shortcut and every setting in the menu bar. yabai built in. Free and open source.">
+<meta property="og:url" content="https://hertn.github.io/yabaibar/">
+<meta property="og:image" content="https://hertn.github.io/yabaibar/icon.png">
+<meta property="og:image:alt" content="YabaiBar icon: three tiled windows on a blue tile">
+<meta name="twitter:card" content="summary">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "YabaiBar",
+  "description": "A free Mac menu bar app for the yabai tiling window manager, with yabai built in: an on/off switch, a shortcut list and a settings window for every yabai option.",
+  "url": "https://hertn.github.io/yabaibar/",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "Window manager",
+  "operatingSystem": "macOS 12 or later",
+  "downloadUrl": "https://github.com/hertn/yabaibar/releases/latest",
+  "image": "https://hertn.github.io/yabaibar/icon.png",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "hertn", "url": "https://github.com/hertn" },
+  "sameAs": ["https://github.com/hertn/yabaibar"]
+}
+</script>
+
+<style>
+:root{
+  --bg:#0f1219; --surface:#171c26; --surface-2:#222a38; --line:#2b3445;
+  --text:#f1f1f8; --text-2:#adadc4; --text-3:#80809a;
+  --accent:#2f7cf6; --accent-2:#9cc3ff; --on-accent:#fff; --r:14px;
+  --btn:#2f7cf6; --fill:rgba(120,120,128,.24); --fill-2:rgba(120,120,128,.36);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.hero{text-align:center;padding-top:72px;padding-bottom:40px}
+.hero img.icon{width:96px;height:96px;border-radius:22px}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.08;margin:18px 0 8px;letter-spacing:-.02em}
+h1 span{color:var(--accent-2)}
+.tag{color:var(--text-2);margin:0 0 18px;font-size:1.2rem}
+.lede{max-width:640px;margin:0 auto 28px;font-size:1.1rem}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;text-decoration:none;font-weight:600;font-size:1rem;background:var(--fill);color:var(--text);transition:transform .12s,opacity .12s,background-color .12s}
+.btn:hover{background:var(--fill-2)}
+.btn.primary{background:var(--btn);color:#fff}
+.btn.primary:hover{opacity:.9}
+.btn:active{transform:scale(.97);opacity:.8}
+.btn:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
+.note{color:var(--text-3);font-size:.9rem;margin-top:14px}
+figure{margin:0}
+.shot img{width:100%;height:auto;display:block;border-radius:var(--r);border:1px solid var(--line)}
+figcaption{color:var(--text-2);font-size:.9rem;margin-top:8px}
+section{padding-top:56px;padding-bottom:56px;border-top:1px solid var(--line)}
+h2{font-size:1.8rem;margin:0 0 20px;letter-spacing:-.01em}
+h3{font-size:1.05rem;margin:0 0 6px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card p{margin:0;color:var(--text-2)}
+.shots2{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+ol.steps{padding-left:1.2em}
+ol.steps li{margin-bottom:10px}
+code{background:var(--surface-2);padding:2px 6px;border-radius:6px;font-size:.9em}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--text-3);font-size:.9rem;text-align:center}
+
+.hub{padding-top:16px}
+.hub a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--fill);text-decoration:none;font-weight:600;font-size:.95rem;color:var(--text-2)}
+.hub a:hover{background:var(--fill-2);color:var(--text)}
+.hub a:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+header.hero{padding-top:40px}
+.feat{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.feat .card{display:flex;flex-direction:column;gap:6px}
+.ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent-2);margin-bottom:6px}
+.ic svg{width:22px;height:22px}
+
+
+section.wrap{padding-top:56px;padding-bottom:56px}   /* .wrap's side padding would otherwise cancel the section spacing */
+@media (max-width:600px){section.wrap{padding-top:40px;padding-bottom:40px}}
+
+/* screenshots: one big picture, arrows, and a strip of thumbnails under it */
+.gal.wrap{padding-top:40px}
+.gal>*{max-width:960px;margin-left:auto;margin-right:auto}
+section.wrap{padding-top:56px;padding-bottom:56px}   /* .wrap's side padding would otherwise cancel the section spacing */
+@media (max-width:600px){section.wrap{padding-top:40px;padding-bottom:40px}.gal.wrap{padding-top:28px}}
+.gal-stage{position:relative;height:0;padding-top:62.5%;background:#0c0b0e;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden}   /* a 16:10 frame (padding trick: older Safari has no aspect-ratio) */
+.gal-stage img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;display:block}   /* the whole picture always fits, never cropped */
+.gal-btn{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;background:rgba(120,120,128,.24);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gal-btn svg{width:22px;height:22px;display:block}
+.gal-btn:hover{background:rgba(120,120,128,.4)}
+.gal-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gal-on{position:absolute;top:50%;transform:translateY(-50%);background:rgba(20,20,24,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}   /* arrows on the big picture */
+.gal-on:hover{background:rgba(40,40,46,.9)}
+.gal-on.gal-prev{left:12px}.gal-on.gal-next{right:12px}
+.gal-cap{margin:12px 0 0;color:rgba(235,235,245,.72);font-size:.95rem;text-align:center;min-height:1.5em}
+.gal-strip{display:flex;gap:10px;margin-top:14px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.gal-strip button:first-child{margin-left:auto}.gal-strip button:last-child{margin-right:auto}   /* centred, but scrolls from the start when it overflows */
+.gal-strip button{flex:0 0 auto;padding:0;border:2px solid transparent;border-radius:9px;background:none;cursor:pointer;opacity:.55;transition:opacity .15s,border-color .15s}
+.gal-strip button:hover{opacity:.85}
+.gal-strip button[aria-current="true"]{opacity:1;border-color:#fff}
+.gal-strip button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gal-strip img{display:block;height:56px;width:auto;border-radius:7px}
+@media (max-width:700px){.gal-strip img{height:44px}.gal-cap{font-size:.88rem}}
+@media (prefers-reduced-motion:reduce){.gal-strip button{transition:none}}
+.gal-stage img{cursor:zoom-in}
+dialog.gal-lb{border:0;padding:0;margin:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;color:#fff}
+dialog.gal-lb::backdrop{background:rgba(6,6,8,.95)}
+.gal-lb-in{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 72px 76px}
+.gal-lb-in img{display:block;max-width:100%;max-height:calc(100vh - 176px);width:auto;height:auto;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.gal-lb-cap{margin:12px 0 0;color:rgba(235,235,245,.75);font-size:.95rem;text-align:center}
+.gal-lb .gal-btn{position:fixed;top:50%;transform:translateY(-50%);width:48px;height:48px;background:rgba(40,40,46,.88)}
+.gal-lb .gal-btn:hover{background:rgba(70,70,78,.95)}
+.gal-lb .gal-prev{left:12px}.gal-lb .gal-next{right:12px}
+.gal-lb .gal-close{top:14px;right:14px;transform:none}
+#lbImg{cursor:zoom-in;touch-action:none;transform-origin:center;transition:transform .15s;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+#lbImg.zoomed{cursor:grab}#lbImg.drag{transition:none}#lbImg.zoomed.drag{cursor:grabbing}
+.gal-zoom{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(40,40,46,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gal-zoom button{width:40px;height:40px;border:0;border-radius:50%;background:none;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.gal-zoom button:hover{background:rgba(255,255,255,.14)}
+.gal-zoom button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.gal-zoom #lbFit{width:auto;padding:0 14px;border-radius:999px;font-size:.9rem;font-weight:600}
+.gal-zoom span{min-width:52px;text-align:center;font-size:.9rem;font-variant-numeric:tabular-nums;color:rgba(235,235,245,.85)}
+@media (prefers-reduced-motion:reduce){#lbImg{transition:none}}
+@media (max-width:700px){.gal-lb-in{padding:60px 8px 80px}.gal-lb .gal-prev,.gal-lb .gal-next{top:auto;bottom:16px;transform:none}}
+</style>
+</head>
+<body>
+<nav class="hub wrap" aria-label="More by hertn"><a href="https://hertn.github.io/"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg> All projects by hertn</a></nav>
+<main>
+  <header class="hero wrap">
+    <img class="icon" src="icon.png" width="96" height="96" alt="YabaiBar icon">
+    <h1>Yabai<span>Bar</span></h1>
+    <p class="tag">A Mac menu bar app for tiling windows, with yabai built in.</p>
+    <p class="lede">A free <strong>menu bar app for the yabai tiling window manager</strong>. Turn tiling on or off with one switch, look up a shortcut when you forget it, and change every yabai setting in a proper settings window. No config files, no Terminal, no Homebrew.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/hertn/yabaibar/releases/latest" target="_blank" rel="noopener">Download for Mac</a>
+      <a class="btn" href="https://github.com/hertn/yabaibar" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+    <p class="note">Free and open source (MIT), no ads. macOS 12 or later, Intel and Apple Silicon.</p>
+  </header>
+  <section class="wrap gal" id="gal" aria-label="Screenshots">
+    <div class="gal-stage">
+      <img id="galImg" src="screenshots/general.png" alt="General settings: yabai switch, pause buttons, accessibility status, startup and update options">
+      <button type="button" class="gal-btn gal-on gal-prev" id="galPrev" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="gal-btn gal-on gal-next" id="galNext" aria-label="Next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p class="gal-cap" id="galCap">General: turn yabai on, pause it, open at login  ·  1 of 6</p>
+    <div class="gal-strip">
+        <button type="button" data-src="screenshots/general.png" data-cap="General: turn yabai on, pause it, open at login" aria-label="Show: General: turn yabai on, pause it, open at login" aria-current="true"><img src="screenshots/general.png" alt="General settings: yabai switch, pause buttons, accessibility status, startup and update options" loading="lazy"></button>
+        <button type="button" data-src="screenshots/windows.png" data-cap="Windows: layout, splitting and gaps, with a live preview" aria-label="Show: Windows: layout, splitting and gaps, with a live preview"><img src="screenshots/windows.png" alt="Windows settings: tiled, stacked or floating layout, split direction and size, and a small preview of tiled windows" loading="lazy"></button>
+        <button type="button" data-src="screenshots/shortcuts.png" data-cap="Shortcuts: every key, searchable, click to record new keys" aria-label="Show: Shortcuts: every key, searchable, click to record new keys"><img src="screenshots/shortcuts.png" alt="Shortcuts list with key caps such as option H next to actions like Focus window left, and a search field" loading="lazy"></button>
+        <button type="button" data-src="screenshots/profiles.png" data-cap="Profiles: built-in setups plus your own, to save and share" aria-label="Show: Profiles: built-in setups plus your own, to save and share"><img src="screenshots/profiles.png" alt="Profiles page with Default, Roomy, Stacked and Floating thumbnails and a menu of saved profiles" loading="lazy"></button>
+        <button type="button" data-src="screenshots/rules.png" data-cap="Rules: float or place windows per app" aria-label="Show: Rules: float or place windows per app"><img src="screenshots/rules.png" alt="Rules page listing apps with float, display and space options" loading="lazy"></button>
+        <button type="button" data-src="screenshots/extras.png" data-cap="Extras: what needs SIP, explained in plain words" aria-label="Show: Extras: what needs SIP, explained in plain words"><img src="screenshots/extras.png" alt="Extras page showing System Integrity Protection status, the helper permission and a plain explanation of SIP" loading="lazy"></button>
+    </div>
+    <dialog class="gal-lb" id="galLb" aria-label="Screenshot, full size">
+      <div class="gal-lb-in">
+        <img id="lbImg" src="" alt="" draggable="false">
+        <p class="gal-lb-cap" id="lbCap"></p>
+      </div>
+      <button type="button" class="gal-btn gal-prev" id="lbPrev" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="gal-btn gal-next" id="lbNext" aria-label="Next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="gal-btn gal-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="gal-zoom" role="group" aria-label="Zoom">
+        <button type="button" id="lbOut" aria-label="Zoom out">−</button>
+        <span id="lbZoom" aria-live="polite">100%</span>
+        <button type="button" id="lbIn" aria-label="Zoom in">+</button>
+        <button type="button" id="lbFit" aria-label="Fit to screen">Fit</button>
+      </div>
+    </dialog>
+  </section>
+    <section class="wrap" aria-labelledby="features">
+    <h2 id="features">Features</h2>
+    <div class="feat">
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></div><h3>On, off or paused</h3><p>One switch in the menu bar turns tiling on or off. Pause it for 5 minutes, 15 minutes or an hour and it comes back by itself.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></div><h3>Every shortcut in one place</h3><p>All your keys are listed in the menu and in Settings, searchable. Click a shortcut to record new keys. Works without skhd.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><h3>Every setting, no config file</h3><p>Layout, gaps, splits, mouse, spaces, rules and the extras that need SIP: every yabai option has a control, and changes apply right away.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><h3>Profiles to share</h3><p>Start from Default, Roomy, Stacked or Floating, save your own setups, and share them as a file a friend can open.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><h3>yabai built in</h3><p>No Homebrew and no Terminal: yabai comes inside the app. On a new Mac, install YabaiBar and your setup is back.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><h3>Updates itself</h3><p>Checks for new versions, shows what changed, and installs and relaunches in one click.</p></div>
+    </div>
+  </section>
+  <section class="wrap" aria-labelledby="install">
+    <h2 id="install">Install</h2>
+    <ol class="steps">
+      <li>Download <a href="https://github.com/hertn/yabaibar/releases/latest" target="_blank" rel="noopener">YabaiBar for Mac</a>, unzip it and drag <strong>YabaiBar</strong> into Applications.</li>
+      <li>YabaiBar is not notarized by Apple, so the first time, right-click it and choose <strong>Open</strong>. On macOS 15 and later, open it once, then click <strong>Open Anyway</strong> in System Settings → Privacy &amp; Security.</li>
+      <li>When asked, allow YabaiBar in System Settings → Privacy &amp; Security → <strong>Accessibility</strong>, so yabai can move and resize windows.</li>
+      <li>Already run yabai or skhd from Homebrew? Stop those services first, so two copies don't fight over your windows.</li>
+    </ol>
+    <p>Building from source is in the <a href="https://github.com/hertn/yabaibar#readme" target="_blank" rel="noopener">README</a>.</p>
+  </section>
+  <section class="wrap" aria-labelledby="support">
+    <h2 id="support">Support</h2>
+    <p>YabaiBar is free, with no ads. If you enjoy it, you can <a href="https://ko-fi.com/hertn" target="_blank" rel="noopener">buy me a coffee on Ko-fi</a>.</p>
+  </section>
+</main>
+<footer class="wrap">
+  Made by <a href="https://github.com/hertn" target="_blank" rel="noopener">hertn</a> with Claude. <a href="https://hertn.github.io/" target="_blank" rel="noopener">More projects</a>. Tiling by <a href="https://github.com/asmvik/yabai" target="_blank" rel="noopener">yabai</a> by Åsmund Vikane (MIT); YabaiBar is not made by or affiliated with the yabai project.
+</footer>
+<script>
+(() => {   // the screenshot gallery: arrows, the arrow keys, a swipe or a thumbnail change the big picture
+  const g = document.getElementById('gal'); if (!g) return;
+  const lb = document.getElementById('galLb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
+  const big = document.getElementById('galImg'), cap = document.getElementById('galCap'), th = [...g.querySelectorAll('.gal-strip button')]; let i = 0, resetZoom = () => {};
+  const show = n => {
+    i = (n + th.length) % th.length; const t = th[i], im = t.querySelector('img');
+    big.src = t.dataset.src; big.alt = im.alt; cap.textContent = t.dataset.cap + '  ·  ' + (i + 1) + ' of ' + th.length;
+    lbImg.src = big.src; lbImg.alt = big.alt; lbCap.textContent = cap.textContent; resetZoom();
+    th.forEach((b, k) => b.setAttribute('aria-current', String(k === i))); const sp = t.parentNode, a = t.getBoundingClientRect(), b = sp.getBoundingClientRect(); sp.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2;   // scroll only the strip sideways, never the page
+  };
+  th.forEach((b, k) => b.addEventListener('click', () => show(k)));
+  document.getElementById('galPrev').onclick = () => show(i - 1);
+  document.getElementById('galNext').onclick = () => show(i + 1);
+  // the big picture opens full size; the arrows, keys and swipes keep working there (Esc or a click outside closes)
+  if (lb.showModal) {
+    big.addEventListener('click', () => { lbImg.src = big.src; lbImg.alt = big.alt; lbCap.textContent = cap.textContent; lb.showModal(); });
+    document.getElementById('lbPrev').onclick = () => show(i - 1);
+    document.getElementById('lbNext').onclick = () => show(i + 1);
+    document.getElementById('lbClose').onclick = () => lb.close();
+    lb.addEventListener('click', e => { if (moved) { moved = false; return; } if (e.target === lb || e.target.classList.contains('gal-lb-in')) lb.close(); });
+    // zoom: − / + / Fit, the mouse wheel, a click (real size, again = fit), +/-/0 keys, pinch; drag moves a zoomed picture
+    let z = 1, tx = 0, ty = 0, moved = false, pinch = null; const ptr = new Map(), zl = document.getElementById('lbZoom');
+    const fit = () => lbImg.offsetWidth / (lbImg.naturalWidth || lbImg.offsetWidth || 1);   // fitted size / real size
+    const apply = () => {
+      const mx = Math.max(0, (lbImg.offsetWidth * z - innerWidth) / 2 + 24), my = Math.max(0, (lbImg.offsetHeight * z - innerHeight) / 2 + 24);
+      if (z <= 1) tx = ty = 0; else { tx = Math.max(-mx, Math.min(mx, tx)); ty = Math.max(-my, Math.min(my, ty)); }
+      lbImg.style.transform = `translate(${tx}px, ${ty}px) scale(${z})`; lbImg.classList.toggle('zoomed', z > 1);
+      zl.textContent = Math.round(z * fit() * 100) + '%';
+    };
+    const zoomAt = (z2, px = innerWidth / 2, py = innerHeight / 2) => {   // keep the point under the mouse/fingers still
+      z2 = Math.max(1, Math.min(Math.max(4, 3 / fit()), z2));
+      const r = lbImg.getBoundingClientRect(), cx = r.left + r.width / 2 - tx, cy = r.top + r.height / 2 - ty;
+      tx = px - cx - (z2 / z) * (px - cx - tx); ty = py - cy - (z2 / z) * (py - cy - ty); z = z2; apply();
+    };
+    resetZoom = () => { z = 1; tx = ty = 0; apply(); };
+    lbImg.addEventListener('load', apply);
+    document.getElementById('lbIn').onclick = () => zoomAt(z * 1.5);
+    document.getElementById('lbOut').onclick = () => zoomAt(z / 1.5);
+    document.getElementById('lbFit').onclick = () => resetZoom();
+    lb.addEventListener('wheel', e => { e.preventDefault(); zoomAt(z * Math.exp(-e.deltaY * 0.0025), e.clientX, e.clientY); }, { passive: false });
+    lb.addEventListener('keydown', e => { if (e.key === '+' || e.key === '=') zoomAt(z * 1.5); else if (e.key === '-') zoomAt(z / 1.5); else if (e.key === '0') resetZoom(); });
+    lb.addEventListener('pointerdown', e => { if (e.target !== lbImg) moved = false; });
+    lbImg.addEventListener('pointerdown', e => {
+      lbImg.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; lbImg.classList.add('drag');
+      if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z }; }
+    });
+    lbImg.addEventListener('pointermove', e => {
+      const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
+      if (pinch && ptr.size === 2) { const [a, b] = [...ptr.values()]; zoomAt(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); }
+      else if (z > 1) { tx += dx; ty += dy; apply(); }
+    });
+    const up = e => { ptr.delete(e.pointerId); if (ptr.size < 2) pinch = null; if (!ptr.size) lbImg.classList.remove('drag'); };
+    lbImg.addEventListener('pointerup', up); lbImg.addEventListener('pointercancel', up);
+    lbImg.addEventListener('click', e => { if (moved) return; if (z > 1) resetZoom(); else zoomAt(Math.max(2, 1 / fit()), e.clientX, e.clientY); });
+    addEventListener('resize', () => { if (lb.open) apply(); });
+    let x1 = null, multi = false;   // a one-finger swipe flips, but only when not zoomed
+    lb.addEventListener('touchstart', e => { if (e.touches.length > 1) multi = true; else x1 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', e => { if (e.touches.length) return; const m = multi; multi = false; if (x1 === null || m || z > 1) { x1 = null; return; } const dx = e.changedTouches[0].clientX - x1; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); x1 = null; });
+  } else big.style.cursor = 'default';
+  g.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { show(i + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { show(i - 1); e.preventDefault(); } });
+  let x0 = null; const st = g.querySelector('.gal-stage');
+  st.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  st.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+// Check for Updates: asks GitHub for the newest release of hertn/yabaibar. When it's newer, YabaiBar downloads the
+// release zip, checks it is really YabaiBar, swaps itself for it and starts again: no disk image, no dragging.
+// Checks by itself at launch and once a day, since the app runs for weeks.
+import AppKit
+import SwiftUI
+
+final class Updater {
+    static let repo = "hertn/yabaibar"
+    static let api = URL(string: "https://api.github.com/repos/\(repo)/releases/latest")!
+    let mine = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+    var allowed: () -> Bool = { true }       // the "check automatically" setting
+    var beforeQuit: () -> Void = {}
+
+    static func newer(_ a: String, than b: String) -> Bool {
+        let x = a.split(separator: ".").map { Int($0) ?? 0 }, y = b.split(separator: ".").map { Int($0) ?? 0 }
+        for i in 0..<max(x.count, y.count) {
+            let p = i < x.count ? x[i] : 0, q = i < y.count ? y[i] : 0
+            if p != q { return p > q }
+        }
+        return false
+    }
+
+    func start() {
+        Timer.scheduledTimer(withTimeInterval: 24 * 3600, repeats: true) { [weak self] _ in self?.run(quiet: true) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { self.run(quiet: true) }
+    }
+
+    /// quiet = automatic: says nothing unless there's a newer version the person hasn't skipped or put off
+    func run(quiet: Bool) {
+        if quiet && !allowed() { return }
+        URLSession.shared.dataTask(with: Updater.api) { d, _, _ in
+            let j = d.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            let tag = (j?["tag_name"] as? String ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "v"))
+            let assets = (j?["assets"] as? [[String: Any]]) ?? []
+            let asset = assets.first { a in
+                guard let u = (a["browser_download_url"] as? String).flatMap(URL.init(string:)) else { return false }
+                return u.scheme == "https" && u.host == "github.com" && u.path.hasPrefix("/\(Updater.repo)/") && u.pathExtension == "zip"
+            }
+            let zip = (asset?["browser_download_url"] as? String).flatMap(URL.init(string:))
+            let notes = (j?["body"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            DispatchQueue.main.async {
+                let d = UserDefaults.standard
+                if let zip = zip, !tag.isEmpty, Updater.newer(tag, than: self.mine) {
+                    let skipped = d.string(forKey: "updateSkipped") == tag
+                    let later = (d.object(forKey: "updateLater") as? Date).map { $0 > Date() } ?? false
+                    if !quiet || (!skipped && !later) { self.show(Update(version: tag, zip: zip, notes: notes)) }
+                } else if !quiet {
+                    j?["tag_name"] == nil ? self.say("Couldn't check for updates", "Check your internet connection and try again.")
+                                          : self.say("You're up to date!", "YabaiBar \(self.mine) is the newest version.")
+                }
+            }
+        }.resume()
+    }
+
+    func say(_ title: String, _ text: String) {
+        NSApp.activate(ignoringOtherApps: true)   // a menu bar app: bring the alert to the front
+        let a = NSAlert(); a.messageText = title; a.informativeText = text; a.runModal()
+    }
+
+    // MARK: the update window (the usual Mac layout: offer with release notes, then a progress window)
+
+    private var window: NSWindow?
+    private var task: URLSessionDownloadTask?
+    private var progressWatch: NSKeyValueObservation?
+    let state = UpdateState()
+
+    func show(_ u: Update) {
+        // already downloading or installing: bring that window forward instead of starting over
+        if window?.isVisible == true, [UpdateState.Phase.downloading, .preparing, .ready, .installing].contains(state.phase) {
+            NSApp.activate(ignoringOtherApps: true); window?.makeKeyAndOrderFront(nil); return
+        }
+        state.update = u; state.phase = .offer
+        let w = window ?? NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        w.title = "Software Update"
+        w.isReleasedWhenClosed = false
+        w.contentViewController = NSHostingController(rootView: UpdateView(state: state, updater: self))
+        window = w
+        w.center()
+        NSApp.activate(ignoringOtherApps: true)
+        w.makeKeyAndOrderFront(nil)
+    }
+
+    func skip() { UserDefaults.standard.set(state.update?.version, forKey: "updateSkipped"); close() }
+    func later() { UserDefaults.standard.set(Date().addingTimeInterval(24 * 3600), forKey: "updateLater"); close() }
+    func close() { task?.cancel(); task = nil; window?.close() }
+
+    func download() {
+        guard let u = state.update else { return }
+        state.phase = .downloading
+        state.done = 0; state.total = 0
+        let t = URLSession.shared.downloadTask(with: u.zip) { tmp, resp, _ in
+            // the temp file is deleted when this returns: keep it
+            var kept: URL?
+            if let tmp = tmp, (resp as? HTTPURLResponse)?.statusCode == 200 {
+                let dest = FileManager.default.temporaryDirectory.appendingPathComponent("YabaiBar-\(u.version)-\(UUID().uuidString).zip")
+                if (try? FileManager.default.moveItem(at: tmp, to: dest)) != nil { kept = dest }
+            }
+            DispatchQueue.main.async {
+                guard self.state.phase == .downloading else { return }   // cancelled
+                guard let zip = kept else { self.state.phase = .failed("The download didn't finish. Check your internet connection and try again."); return }
+                self.state.phase = .preparing
+                DispatchQueue.global().async {
+                    let r = self.prepare(zip, u.version)
+                    DispatchQueue.main.async {
+                        switch r {
+                        case .success(let staged): self.state.staged = staged; self.state.phase = .ready
+                        case .failure(let e): self.state.phase = .failed(e.message)
+                        }
+                    }
+                }
+            }
+        }
+        progressWatch = t.progress.observe(\.fractionCompleted) { [weak self] p, _ in
+            DispatchQueue.main.async { self?.state.done = p.completedUnitCount; self?.state.total = p.totalUnitCount }
+        }
+        task = t
+        t.resume()
+    }
+
+    func installAndRelaunch() {
+        guard let staged = state.staged else { return }
+        state.phase = .installing
+        if let problem = swap(staged) { state.phase = .failed(problem) }
+    }
+
+    struct Problem: Error { let message: String }
+
+    /// Unpacks and checks the download: it must be YabaiBar, the version GitHub named, signed and intact.
+    func prepare(_ zip: URL, _ tag: String) -> Result<(app: URL, work: URL), Problem> {
+        let fm = FileManager.default
+        let work = fm.temporaryDirectory.appendingPathComponent("YabaiBar-update-\(UUID().uuidString)")
+        try? fm.createDirectory(at: work, withIntermediateDirectories: true)
+        guard sh("/usr/bin/ditto -x -k \(q(zip.path)) \(q(work.path))").status == 0 else { return .failure(Problem(message: "The download was damaged.")) }
+        let new = work.appendingPathComponent("YabaiBar.app")
+        let info = NSDictionary(contentsOf: new.appendingPathComponent("Contents/Info.plist"))
+        guard info?["CFBundleIdentifier"] as? String == "com.hertn.yabaibar",
+              info?["CFBundleShortVersionString"] as? String == tag,
+              sh("/usr/bin/codesign --verify --deep --strict -R='identifier \"com.hertn.yabaibar\"' \(q(new.path))").status == 0
+        else { return .failure(Problem(message: "The download isn't a proper copy of YabaiBar \(tag).")) }
+        guard fm.isWritableFile(atPath: Bundle.main.bundleURL.deletingLastPathComponent().path) else {
+            return .failure(Problem(message: "YabaiBar can't replace itself in \(Bundle.main.bundleURL.deletingLastPathComponent().path)."))
+        }
+        return .success((new, work))
+    }
+
+    /// Hands over to a small script that swaps the apps once this one has quit (putting the old one back if the
+    /// swap fails) and opens the new one. Returns what went wrong, or nil when the restart is under way.
+    func swap(_ staged: (app: URL, work: URL)) -> String? {
+        let app = Bundle.main.bundleURL, old = staged.work.appendingPathComponent("old.app")
+        let script = """
+        while kill -0 \(ProcessInfo.processInfo.processIdentifier) 2>/dev/null; do sleep 0.2; done
+        mv \(q(app.path)) \(q(old.path)) || { open \(q(app.path)); exit 1; }
+        if mv \(q(staged.app.path)) \(q(app.path)); then rm -rf \(q(staged.work.path)); else mv \(q(old.path)) \(q(app.path)); fi
+        xattr -dr com.apple.quarantine \(q(app.path)) 2>/dev/null
+        open \(q(app.path))
+        """
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = ["-c", script]
+        guard (try? p.run()) != nil else { return "YabaiBar couldn't start the installer." }
+        DispatchQueue.main.async { self.beforeQuit(); NSApp.terminate(nil) }
+        return nil
+    }
+
+    /// for the test hook: prepare and swap in one go
+    func install(_ zip: URL, _ tag: String) -> String? {
+        switch prepare(zip, tag) {
+        case .success(let staged): return swap(staged)
+        case .failure(let e): return e.message
+        }
+    }
+}
+
+struct Update { let version: String, zip: URL, notes: String }
+
+final class UpdateState: ObservableObject {
+    enum Phase: Equatable { case offer, downloading, preparing, ready, installing, failed(String) }
+    @Published var phase = Phase.offer
+    @Published var update: Update?
+    @Published var done: Int64 = 0
+    @Published var total: Int64 = 0
+    var staged: (app: URL, work: URL)?
+}
+
+struct UpdateView: View {
+    @ObservedObject var state: UpdateState
+    let updater: Updater
+
+    var body: some View {
+        Group {
+            if state.phase == .offer { offer } else { progress }
+        }
+        .padding(20)
+    }
+
+    var icon: some View { Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64) }
+
+    var notes: AttributedString {
+        let text = state.update?.notes ?? ""
+        return (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
+    }
+
+    var offer: some View {
+        HStack(alignment: .top, spacing: 16) {
+            icon
+            VStack(alignment: .leading, spacing: 10) {
+                Text("A new version of YabaiBar is available!").font(.headline)
+                Text("YabaiBar \(state.update?.version ?? "") is now available. You have \(updater.mine). Would you like to install it now?")
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Release Notes:").font(.subheadline.weight(.semibold)).padding(.top, 4)
+                ScrollView {
+                    Text(state.update?.notes.isEmpty == false ? notes : AttributedString("No notes for this version."))
+                        .frame(maxWidth: .infinity, alignment: .topLeading).padding(10).textSelection(.enabled)
+                }
+                .frame(height: 170)
+                .background(Color(nsColor: .textBackgroundColor))
+                .overlay(Rectangle().strokeBorder(Color.primary.opacity(0.15)))
+                HStack {
+                    Button("Skip This Version") { updater.skip() }
+                    Spacer()
+                    Button("Remind Me Later") { updater.later() }
+                    Button("Install Update") { updater.download() }.keyboardShortcut(.defaultAction)
+                }
+                .padding(.top, 6)
+            }
+        }
+        .frame(width: 520)
+    }
+
+    var progressText: String {
+        let f = ByteCountFormatter()
+        switch state.phase {
+        case .downloading: return state.total > 0 ? "\(f.string(fromByteCount: state.done)) of \(f.string(fromByteCount: state.total))" : "Starting…"
+        case .preparing: return "Checking the update…"
+        case .ready: return "Ready to install. YabaiBar will restart."
+        case .installing: return "Installing…"
+        case .failed(let why): return why
+        case .offer: return ""
+        }
+    }
+
+    var progress: some View {
+        HStack(alignment: .top, spacing: 16) {
+            icon
+            VStack(alignment: .leading, spacing: 10) {
+                Text(state.phase == .ready ? "Ready to Install" : state.phase == .installing ? "Installing Update…"
+                     : { if case .failed = state.phase { return "Update Failed" } else { return "Downloading Update…" } }())
+                    .font(.headline)
+                if case .failed = state.phase {
+                    EmptyView()
+                } else if state.phase == .downloading && state.total > 0 {
+                    ProgressView(value: Double(state.done), total: Double(max(state.total, 1)))
+                } else if state.phase == .ready {
+                    ProgressView(value: 1)
+                } else {
+                    ProgressView().progressViewStyle(.linear)
+                }
+                Text(progressText).font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Spacer()
+                    switch state.phase {
+                    case .ready: Button("Install and Relaunch") { updater.installAndRelaunch() }.keyboardShortcut(.defaultAction)
+                    case .failed: Button("Close") { updater.close() }.keyboardShortcut(.defaultAction)
+                    case .installing: EmptyView()
+                    default: Button("Cancel") { updater.close() }.keyboardShortcut(.cancelAction)
+                    }
+                }
+            }
+        }
+        .frame(width: 380)
+    }
+}

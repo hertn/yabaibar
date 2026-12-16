@@ -1,0 +1,6 @@
+dist/
+mockups/
+old-setup/
+graphify-out/
+*.o
+.DS_Store
