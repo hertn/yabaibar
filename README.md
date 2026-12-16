@@ -53,8 +53,8 @@
 
 ## Install
 
-1. Download `YabaiBar-1.0.zip` from [Releases](https://github.com/hertn/yabaibar/releases/latest).
-2. Unzip it and move **YabaiBar** to your Applications folder.
+1. Download `YabaiBar-1.0.dmg` from [Releases](https://github.com/hertn/yabaibar/releases/latest).
+2. Open it and drag **YabaiBar** into the Applications folder.
 3. Open it. macOS will say it can't check the developer: open **System Settings → Privacy & Security** and click **Open Anyway**.
 4. Allow YabaiBar under **Accessibility** when asked. This lets yabai move and resize windows.
 
@@ -70,7 +70,7 @@ Needs the Xcode Command Line Tools (`xcode-select --install`).
 
 ```sh
 ./build.sh           # builds, runs the self-test, installs to ~/Applications
-./build.sh release   # also makes dist/YabaiBar-<version>.zip for a release
+./build.sh release   # also makes dist/YabaiBar-<version>.dmg (download) and .zip (self-updater)
 ```
 
 `build.sh` copies the yabai binary from Homebrew (`brew install asmvik/formulae/yabai`) into the app.

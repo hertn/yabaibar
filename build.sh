@@ -22,9 +22,11 @@ codesign -s - --force -r='designated => identifier "com.hertn.yabaibar"' "$tmp"
 rm -rf "$app"; mv "$tmp" "$app"
 echo "built $app"
 if [ "$1" = release ]; then
-  # the zip the in-app updater downloads (upload it to the GitHub release named v<version>)
+  # the zip the in-app updater downloads; upload it AND the dmg to the GitHub release named v<version>
   v=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Info.plist)
   mkdir -p dist; rm -f dist/YabaiBar-$v.zip
   ditto -c -k --keepParent "$app" dist/YabaiBar-$v.zip
   echo "release dist/YabaiBar-$v.zip"
+  # the drag-to-Applications disk image people download the first time (opens a Finder window for a few seconds)
+  ./make-dmg.sh "$app" dist/YabaiBar-$v.dmg dmg-background.tiff
 fi
