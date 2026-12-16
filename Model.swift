@@ -178,7 +178,7 @@ struct Profile: Codable, Equatable, Identifiable {
 
     static let builtIn: [Profile] = [
         Profile(id: "8E0F64A3-0D1B-4C55-9A57-3C1E0B6D0001", name: "Default",
-                note: "The maker's setup: tiled edge to edge, no gaps, hold fn and drag to move or resize.", config: Config()),
+                note: "Hert's setup: tiled edge to edge, no gaps, hold fn and drag to move or resize.", config: Config()),
         Profile(id: "8E0F64A3-0D1B-4C55-9A57-3C1E0B6D0002", name: "Roomy", note: "Tiled with space around windows, kept even.", config: {
             var c = Config(); c.gap = 12; c.top = 12; c.bottom = 12; c.left = 12; c.right = 12; c.autoBalance = "on"; return c
         }()),

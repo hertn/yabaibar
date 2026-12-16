@@ -4,7 +4,7 @@
 
 <h1 align="center">YabaiBar</h1>
 
-<p align="center">A Mac app for the yabai tiling window manager: an on/off switch in your menu bar, and every setting and shortcut in one place.</p>
+<p align="center">yabai tiling settings, made easy on Mac: every setting and shortcut in one place, right in your menu bar.</p>
 
 <p align="center">
   <a href="https://github.com/hertn/yabaibar/releases/latest"><img src="https://img.shields.io/badge/version-1.0-2f6fec?style=flat&labelColor=15181e" alt="Version 1.0"></a>
