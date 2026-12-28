@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1 — 2026-12-28
+
+- New in the menu: Make 2×2 Grid. Four windows snap into equal quarters; with any other number, window sizes are evened out.
+
 ## 1.0 — 2026-12-17
 
 First release.

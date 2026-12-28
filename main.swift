@@ -336,6 +336,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         update()
     }
     @objc func runShortcut(_ sender: NSMenuItem) { if let h = sender.representedObject as? Hotkey { run(h) } }
+    @objc func grid() { work.async { makeGrid() } }
     @objc func openSettings() { SettingsWindow.show(store) }
     @objc func searchShortcuts() {
         store.focusSearch = true
@@ -403,6 +404,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             i.representedObject = h
         }
         keys.submenu = km
+        add("Make 2×2 Grid", #selector(grid)).isEnabled = yabai.running
 
         menu.addItem(.separator())
         add("Settings…", #selector(openSettings), key: ",")
@@ -414,6 +416,20 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add("Quit YabaiBar", #selector(NSApplication.terminate(_:)), key: "q").target = NSApp
     }
 
+}
+
+/// 4 tiled windows on this space: rebuild the bsp tree as 2×2 (balance alone keeps an uneven nesting); otherwise just even out
+func makeGrid() {
+    let all = (try? JSONSerialization.jsonObject(with: Data(sh("yabai -m query --windows --space").out.utf8))) as? [[String: Any]] ?? []
+    let ids = all.filter { $0["is-visible"] as? Bool == true && $0["is-floating"] as? Bool == false }.compactMap { $0["id"] as? Int }
+    guard ids.count == 4 else { sh("yabai -m space --balance"); return }
+    let (a, b, c, d) = (ids[0], ids[1], ids[2], ids[3])
+    sh(ids.map { "yabai -m window \($0) --toggle float" }.joined(separator: "; "))
+    for cmd in ["yabai -m window \(a) --toggle float",
+                "yabai -m window \(a) --insert east; yabai -m window \(b) --toggle float",
+                "yabai -m window \(a) --insert south; yabai -m window \(c) --toggle float",
+                "yabai -m window \(b) --insert south; yabai -m window \(d) --toggle float",
+                "yabai -m space --balance"] { usleep(150_000); sh(cmd) }
 }
 
 extension NSFont {

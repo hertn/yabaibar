@@ -16,6 +16,7 @@
 ## What it does
 
 - **On, off or pause.** Turn tiling off from the menu bar, or pause it for 5, 15 or 60 minutes.
+- **2×2 grid in one click.** Make 2×2 Grid in the menu snaps four windows into equal quarters.
 - **yabai is built in.** Install one app and you're done: no Homebrew, no config files.
 - **Every setting in the app.** Layout, gaps, mouse, spaces, rules, shortcuts. Change it and it applies at once. Search finds any setting.
 - **Shortcuts you can see.** All your keys are listed in the menu and in Settings, searchable, and you can record new ones.
